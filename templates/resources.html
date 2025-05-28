@@ -162,6 +162,13 @@
         <div class="header">
             <h1>🎯 Your Personalized Resources</h1>
             <div class="user-info">
+                <p><strong>
+                    {% if is_new_user %}
+                        Welcome {{ user.first_name }}! 🎉 Registration Complete!
+                    {% else %}
+                        Welcome back {{ user.first_name }}! 👋
+                    {% endif %}
+                </strong></p>
                 <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
                 <p><strong>City:</strong> {{ user.city }}</p>
                 <p><strong>Status:</strong> 
@@ -171,6 +178,7 @@
                         Already Arrived
                     {% endif %}
                 </p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
             </div>
         </div>
         

@@ -231,12 +231,69 @@
                 </form>
             </div>
             
+            <!-- User Management Section -->
+            <div class="form-section">
+                <h2>👥 User Management</h2>
+                <div id="user-success" class="success-message">
+                    User deleted successfully!
+                </div>
+                <div id="user-error" class="error-message">
+                    Error deleting user. Please try again.
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <button onclick="loadUsers()" class="submit-btn" style="margin-right: 10px;">
+                        🔄 Load All Users
+                    </button>
+                    <button onclick="clearUserList()" class="submit-btn" style="background: #6c757d;">
+                        🗑️ Clear List
+                    </button>
+                </div>
+                
+                <div id="users-container" style="display: none;">
+                    <div style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead style="background: #f8f9fa; position: sticky; top: 0;">
+                                <tr>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: left;">ID</th>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: left;">Name</th>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: left;">Email</th>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: left;">City</th>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: left;">Status</th>
+                                    <th style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Quick Delete by Email -->
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
+                    <h3 style="margin-bottom: 15px; color: #333;">Quick Delete by Email</h3>
+                    <div style="display: flex; gap: 10px; align-items: end;">
+                        <div style="flex: 1;">
+                            <label for="delete-email" style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Enter Email Address:</label>
+                            <input type="email" id="delete-email" placeholder="user@example.com" style="width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;">
+                        </div>
+                        <button onclick="deleteUserByEmail()" style="background: #dc3545; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                            🗑️ Delete User
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
             <div style="text-align: center;">
                 <a href="/admin/view_users" style="background: #28a745; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
                     👥 View All Users
                 </a>
                 <a href="/debug" style="background: #17a2b8; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
                     🔍 Debug Info
+                </a>
+                <a href="/test_db_insert" style="background: #6f42c1; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
+                    🧪 Test DB Insert
                 </a>
                 <button onclick="createTables()" style="background: #ffc107; color: black; border: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease; cursor: pointer;">
                     🔧 Create Tables
@@ -252,6 +309,104 @@
     </div>
 
     <script>
+        function loadUsers() {
+            fetch('/debug')
+            .then(response => response.json())
+            .then(data => {
+                if (data.all_users && data.all_users.length > 0) {
+                    const tbody = document.getElementById('users-table-body');
+                    tbody.innerHTML = '';
+                    
+                    data.all_users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.style.borderBottom = '1px solid #eee';
+                        
+                        const statusBadge = user.status === 'planning' 
+                            ? '<span style="background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 4px; font-size: 12px;">Planning</span>'
+                            : '<span style="background: #d4edda; color: #155724; padding: 2px 8px; border-radius: 4px; font-size: 12px;">Arrived</span>';
+                        
+                        row.innerHTML = `
+                            <td style="padding: 10px;">${user.id}</td>
+                            <td style="padding: 10px;">${user.name}</td>
+                            <td style="padding: 10px;">${user.email}</td>
+                            <td style="padding: 10px;">${user.city}</td>
+                            <td style="padding: 10px;">${statusBadge}</td>
+                            <td style="padding: 10px; text-align: center;">
+                                <button onclick="deleteUser('${user.email}')" 
+                                    style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                    
+                    document.getElementById('users-container').style.display = 'block';
+                } else {
+                    alert('No users found in the database.');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading users:', error);
+                alert('Error loading users. Please try again.');
+            });
+        }
+        
+        function clearUserList() {
+            document.getElementById('users-container').style.display = 'none';
+            document.getElementById('users-table-body').innerHTML = '';
+        }
+        
+        function deleteUser(email) {
+            if (confirm(`Are you sure you want to delete the user with email: ${email}?\n\nThis action cannot be undone!`)) {
+                fetch(`/admin/delete_user/${encodeURIComponent(email)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('user-success').style.display = 'block';
+                        document.getElementById('user-error').style.display = 'none';
+                        
+                        // Remove the row from the table
+                        const rows = document.querySelectorAll('#users-table-body tr');
+                        rows.forEach(row => {
+                            if (row.cells[2].textContent === email) {
+                                row.remove();
+                            }
+                        });
+                        
+                        setTimeout(() => {
+                            document.getElementById('user-success').style.display = 'none';
+                        }, 3000);
+                    } else {
+                        document.getElementById('user-error').style.display = 'block';
+                        document.getElementById('user-success').style.display = 'none';
+                        alert(data.message || 'Error deleting user');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting user:', error);
+                    document.getElementById('user-error').style.display = 'block';
+                    document.getElementById('user-success').style.display = 'none';
+                });
+            }
+        }
+        
+        function deleteUserByEmail() {
+            const email = document.getElementById('delete-email').value.trim();
+            if (!email) {
+                alert('Please enter an email address.');
+                return;
+            }
+            
+            if (!email.includes('@')) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+            
+            deleteUser(email);
+            document.getElementById('delete-email').value = '';
+        }
+        
         function createTables() {
             if (confirm('This will recreate all database tables. Continue?')) {
                 fetch('/admin/create_tables')
@@ -278,7 +433,7 @@
             }
         }
 
-    
+
         document.getElementById('planningForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
