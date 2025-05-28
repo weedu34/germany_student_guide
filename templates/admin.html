@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Resource Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .header, .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Admin Panel</h1>
+            <p>Manage resource links for different cities</p>
+        </div>
+        
+        <div class="content">
+            <!-- Planning to Arrive Resources -->
+            <div class="form-section">
+                <h2>📋 Planning to Arrive Resources</h2>
+                <div id="planning-success" class="success-message">
+                    Planning resources added successfully!
+                </div>
+                <div id="planning-error" class="error-message">
+                    Error adding planning resources. Please try again.
+                </div>
+                
+                <form id="planningForm">
+                    <div class="form-group">
+                        <label for="planning-city">City Name:</label>
+                        <input type="text" id="planning-city" name="city_name" required>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="planning-visa">Visa Information URL:</label>
+                            <input type="url" id="planning-visa" name="visa" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="planning-insurance">Health Insurance URL:</label>
+                            <input type="url" id="planning-insurance" name="health_insurance" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="planning-accommodation">Accommodation URL:</label>
+                            <input type="url" id="planning-accommodation" name="accommodation" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="planning-financial">Financial Proof URL:</label>
+                            <input type="url" id="planning-financial" name="financial_proof" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="planning-airplane">Airplane Ticket URL:</label>
+                            <input type="url" id="planning-airplane" name="airplane_ticket" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="planning-city-transport">City Transportation URL:</label>
+                            <input type="url" id="planning-city-transport" name="ticket_to_city" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Add Planning Resources</button>
+                </form>
+            </div>
+            
+            <!-- Already Arrived Resources -->
+            <div class="form-section">
+                <h2>✅ Already Arrived Resources</h2>
+                <div id="arrived-success" class="success-message">
+                    Arrived resources added successfully!
+                </div>
+                <div id="arrived-error" class="error-message">
+                    Error adding arrived resources. Please try again.
+                </div>
+                
+                <form id="arrivedForm">
+                    <div class="form-group">
+                        <label for="arrived-city">City Name:</label>
+                        <input type="text" id="arrived-city" name="city_name" required>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="arrived-residence">Register Residence URL:</label>
+                            <input type="url" id="arrived-residence" name="register_residence" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="arrived-bank">Open Bank Account URL:</label>
+                            <input type="url" id="arrived-bank" name="open_bank_account" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="arrived-transport">Public Transportation URL:</label>
+                            <input type="url" id="arrived-transport" name="public_transportation" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Add Arrived Resources</button>
+                </form>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="/admin/view_users" style="background: #28a745; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
+                    👥 View All Users
+                </a>
+                <a href="/debug" style="background: #17a2b8; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
+                    🔍 Debug Info
+                </a>
+                <button onclick="createTables()" style="background: #ffc107; color: black; border: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease; cursor: pointer;">
+                    🔧 Create Tables
+                </button>
+                <button onclick="resetDatabase()" style="background: #dc3545; color: white; border: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease; cursor: pointer;">
+                    🗑️ Reset Database
+                </button>
+                <a href="/" style="background: #6c757d; color: white; text-decoration: none; padding: 12px 25px; border-radius: 25px; display: inline-block; margin: 10px; transition: all 0.3s ease;">
+                    🏠 Back to Chat
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createTables() {
+            if (confirm('This will recreate all database tables. Continue?')) {
+                fetch('/admin/create_tables')
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.status === 'success') {
+                        console.log('Tables created:', data.tables_created);
+                    }
+                });
+            }
+        }
+
+        function resetDatabase() {
+            if (confirm('Are you sure you want to reset the database? This will delete all user data!')) {
+                fetch('/admin/reset_db')
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.status === 'success') {
+                        location.reload();
+                    }
+                });
+            }
+        }
+
+    
+        document.getElementById('planningForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            fetch('/admin/add_planning', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('planning-success').style.display = 'block';
+                    document.getElementById('planning-error').style.display = 'none';
+                    this.reset();
+                    setTimeout(() => {
+                        document.getElementById('planning-success').style.display = 'none';
+                    }, 3000);
+                } else {
+                    document.getElementById('planning-error').style.display = 'block';
+                    document.getElementById('planning-success').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                document.getElementById('planning-error').style.display = 'block';
+                document.getElementById('planning-success').style.display = 'none';
+            });
+        });
+        
+        document.getElementById('arrivedForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            fetch('/admin/add_arrived', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('arrived-success').style.display = 'block';
+                    document.getElementById('arrived-error').style.display = 'none';
+                    this.reset();
+                    setTimeout(() => {
+                        document.getElementById('arrived-success').style.display = 'none';
+                    }, 3000);
+                } else {
+                    document.getElementById('arrived-error').style.display = 'block';
+                    document.getElementById('arrived-success').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                document.getElementById('arrived-error').style.display = 'block';
+                document.getElementById('arrived-success').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

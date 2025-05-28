@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Travel Resources</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .resource-section {
+            margin-bottom: 30px;
+        }
+
+        .resource-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .resource-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .resource-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .resource-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .resource-button:last-child {
+            margin-bottom: 0;
+        }
+
+        .no-resources {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .back-button {
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .header, .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Your Personalized Resources</h1>
+            <div class="user-info">
+                <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                <p><strong>City:</strong> {{ user.city }}</p>
+                <p><strong>Status:</strong> 
+                    {% if user.arrival_status == 'planning' %}
+                        Planning to Arrive
+                    {% else %}
+                        Already Arrived
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="resource-section">
+                <h2>
+                    {% if user.arrival_status == 'planning' %}
+                        📋 Pre-Arrival Checklist for {{ user.city }}
+                    {% else %}
+                        ✅ Post-Arrival Tasks for {{ user.city }}
+                    {% endif %}
+                </h2>
+                
+                {% if resources %}
+                    <div class="resource-grid">
+                        {% if user.arrival_status == 'planning' %}
+                            <div class="resource-card">
+                                <a href="{{ resources.visa }}" target="_blank" class="resource-button">
+                                    <span class="icon">📄</span>Visa Information
+                                </a>
+                                <a href="{{ resources.health_insurance }}" target="_blank" class="resource-button">
+                                    <span class="icon">🏥</span>Health Insurance
+                                </a>
+                                <a href="{{ resources.accommodation }}" target="_blank" class="resource-button">
+                                    <span class="icon">🏠</span>Find Accommodation
+                                </a>
+                            </div>
+                            <div class="resource-card">
+                                <a href="{{ resources.financial_proof }}" target="_blank" class="resource-button">
+                                    <span class="icon">💰</span>Financial Proof
+                                </a>
+                                <a href="{{ resources.airplane_ticket }}" target="_blank" class="resource-button">
+                                    <span class="icon">✈️</span>Book Flight
+                                </a>
+                                <a href="{{ resources.ticket_to_city }}" target="_blank" class="resource-button">
+                                    <span class="icon">🚆</span>City Transportation
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="resource-card">
+                                <a href="{{ resources.register_residence }}" target="_blank" class="resource-button">
+                                    <span class="icon">📝</span>Register Residence
+                                </a>
+                                <a href="{{ resources.open_bank_account }}" target="_blank" class="resource-button">
+                                    <span class="icon">🏦</span>Open Bank Account
+                                </a>
+                                <a href="{{ resources.public_transportation }}" target="_blank" class="resource-button">
+                                    <span class="icon">🚇</span>Public Transportation
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="no-resources">
+                        <h3>📍 Resources Not Available</h3>
+                        <p>Sorry, we don't have specific resources for {{ user.city }} yet.</p>
+                        <p>Please contact our support team for assistance with your {{ resource_type.lower() }} needs.</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="/" class="back-button">🔄 Start New Chat</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
